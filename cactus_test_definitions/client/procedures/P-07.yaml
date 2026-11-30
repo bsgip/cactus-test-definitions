@@ -1,0 +1,102 @@
+Description: Provisional - Client parses XML namespaces by URI, not prefix (polled resources only)
+Category: Provisional
+Classes:
+  - P-A
+
+TargetVersions:
+  - v1.2
+  - v1.3
+
+Criteria:
+  checks:
+    - type: all-steps-complete
+      parameters:
+        ignored_steps:
+          - FAIL-DEFAULT-CP
+
+    # The ConnectionPoint can only be PUT once the client has parsed the re-prefixed ConnectionPointLink
+    - type: end-device-contents
+      parameters:
+        has_connection_point_id: true
+
+Preconditions:
+  immediate_start: true # There will be no "init" phase - registration must happen while namespaces are rewritten
+  actions:
+    - type: set-comms-rate
+      parameters:
+        dcap_poll_seconds: 60
+        edev_list_poll_seconds: 60
+        fsa_list_poll_seconds: 60
+        der_list_poll_seconds: 60
+        derp_list_poll_seconds: 60
+        mup_post_seconds: 60
+        mup_list_poll_seconds: 60
+    # All responses use sep2 under "sep:" (no default namespace) and CSIP-Aus under "ns2:", declared on the element
+    # that uses them. The ConnectionPointLink href is moved so it can only be found by parsing the CSIP-Aus element.
+    - type: rewrite-xml-namespaces
+      parameters:
+        connection_point_href: $randuri_1
+    - type: add-proxy-route
+      parameters:
+        route: $randuri_1
+        proxy_to: /edev/1/cp
+    # Not checked - these are only here so the client sees a normally populated server.
+    # Nothing is created or changed after this point, so notifications never carry the content under test.
+    - type: create-der-program
+      parameters:
+        primacy: 0
+    - type: set-default-der-control
+      parameters:
+        opModImpLimW: 0
+        opModExpLimW: 0
+        setGradW: 27
+    - type: enable-steps
+      parameters:
+        steps:
+          - FAIL-DEFAULT-CP
+
+Steps:
+
+  # In-band registration from the re-prefixed DeviceCapability / EndDeviceList
+  POST-EDEV:
+    event:
+      type: POST-request-received
+      parameters:
+        endpoint: /edev
+    actions:
+      - type: enable-steps
+        parameters:
+          steps:
+            - PUT-CP
+      - type: remove-steps
+        parameters:
+          steps:
+            - POST-EDEV
+
+  # The randomised href is only available from the re-prefixed ConnectionPointLink
+  PUT-CP:
+    event:
+      type: PUT-request-received
+      parameters:
+        endpoint: $randuri_1
+        serve_request_first: true
+    actions:
+      - type: remove-steps
+        parameters:
+          steps:
+            - PUT-CP
+            - FAIL-DEFAULT-CP
+      - type: finish-test
+        parameters: {}
+
+  FAIL-DEFAULT-CP:
+    event:
+      type: PUT-request-received
+      parameters:
+        endpoint: /edev/1/cp
+    actions:
+      - type: finish-test
+        parameters:
+          fail_message: >
+            Client used the default ConnectionPoint href instead of the one in its EndDevice's ConnectionPointLink.
+            The href must be read from the link, which is served under a different (but equivalent) namespace prefix.
