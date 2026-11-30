@@ -36,6 +36,11 @@ from cactus_test_definitions.errors import TestProcedureDefinitionError
             ),
             True,
         ),
+        (Action("rewrite-xml-namespaces", {}), True),
+        (Action("rewrite-xml-namespaces", {"sep2": "ns1", "csipaus": "ns2"}), True),
+        (Action("rewrite-xml-namespaces", {"sep2": 1}), False),  # bad type
+        (Action("override-link-href", {"link": "ConnectionPointLink", "href": "/abc/123"}), True),
+        (Action("override-link-href", {"link": "ConnectionPointLink"}), False),  # Missing href
     ],
 )
 def test_validate_action_parameters(action: Action, is_valid: bool):

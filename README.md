@@ -146,6 +146,8 @@ actions:
 | `remove-function-set-assignment` | `fsa_id: int` | Removes the specified `FunctionSetAssignment` from the `EndDevice(s)` `FunctionSetAssignmentList`. Underlying resources should remain unchanged. |
 | `create-wellknown-route` | `version: str` `dcap_paths: str[]` | Adds an extra entry to the `.well-known` CSIP-Aus file. This file by default includes an entry for the client's current version and `/dcap` endpoint. |
 | `add-proxy-route` | `route: str` `proxy_to: str` | Normally client requests to `/dcap` (route) will appear on the utility server at `/dcap` (proxy_to). Calls to this action will cause future client requests to `route` to instead proxy to `proxy_to`. Query params will be preserved on the proxy. |
+| `rewrite-xml-namespaces` | `sep2: str/None` `csipaus: str/None` | Future proxied `application/sep+xml` responses are re-serialised with the specified namespace prefixes, declared on the root element. Namespace URIs are unchanged, so the content is semantically identical. Unset `sep2` keeps sep2 as the default namespace. Unset `csipaus` keeps the `csipaus` prefix. |
+| `override-link-href` | `link: str` `href: str` | Future proxied `application/sep+xml` responses will have the `href` of every `link` element (e.g. `ConnectionPointLink`) replaced with `href`. Combine with `add-proxy-route` so the new `href` still reaches the original resource. |
 
 ### Checks
 
