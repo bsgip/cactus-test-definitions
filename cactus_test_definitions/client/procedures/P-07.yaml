@@ -20,7 +20,7 @@ Criteria:
         has_connection_point_id: true
 
 Preconditions:
-  immediate_start: true # There will be no "init" phase - registration must happen while namespaces are rewritten
+  immediate_start: true # There will be no "init" phase - all discovery happens while namespaces are rewritten
   actions:
     - type: set-comms-rate
       parameters:
@@ -61,22 +61,6 @@ Preconditions:
           - FAIL-DEFAULT-CP
 
 Steps:
-
-  # In-band registration from the re-prefixed DeviceCapability / EndDeviceList
-  POST-EDEV:
-    event:
-      type: POST-request-received
-      parameters:
-        endpoint: /edev
-    actions:
-      - type: enable-steps
-        parameters:
-          steps:
-            - PUT-CP
-      - type: remove-steps
-        parameters:
-          steps:
-            - POST-EDEV
 
   # The randomised href is only available from the re-prefixed ConnectionPointLink
   PUT-CP:
