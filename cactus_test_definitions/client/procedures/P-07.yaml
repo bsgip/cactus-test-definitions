@@ -31,11 +31,16 @@ Preconditions:
         derp_list_poll_seconds: 60
         mup_post_seconds: 60
         mup_list_poll_seconds: 60
-    # All responses use sep2 under "sep:" (no default namespace) and CSIP-Aus under "ns2:", declared on the element
-    # that uses them. The ConnectionPointLink href is moved so it can only be found by parsing the CSIP-Aus element.
+    # All responses use sep2 under "ns1:" (no default namespace) and CSIP-Aus under "ns2:", as JAXB style servers do.
+    # The ConnectionPointLink href is moved so it can only be found by parsing the re-prefixed CSIP-Aus element.
     - type: rewrite-xml-namespaces
       parameters:
-        connection_point_href: $randuri_1
+        sep2: ns1
+        csipaus: ns2
+    - type: override-link-href
+      parameters:
+        link: ConnectionPointLink
+        href: $randuri_1
     - type: add-proxy-route
       parameters:
         route: $randuri_1

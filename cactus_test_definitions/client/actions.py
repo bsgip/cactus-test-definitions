@@ -158,9 +158,15 @@ ACTION_PARAMETER_SCHEMA: dict[str, dict[str, ParameterSchema]] = {
     # Auto expires after duration_seconds (measured from when this action runs), after which matching requests are
     # served normally again - independent of whatever value (if any) was sent in the Retry-After header.
     "rewrite-xml-namespaces": {
-        "connection_point_href": ParameterSchema(True, ParameterType.String),  # Replaces the ConnectionPointLink href
-    },  # All future proxied sep+xml responses use sep2 as "sep:" and CSIP-Aus as "ns2:", each declared on the first
-    # element that uses it rather than the root. Namespace URIs are unchanged.
+        "sep2": ParameterSchema(False, ParameterType.String),  # Prefix for sep2. If unset - stays the default namespace
+        "csipaus": ParameterSchema(False, ParameterType.String),  # Prefix for CSIP-Aus. If unset - stays "csipaus"
+    },  # Future proxied sep+xml responses are re-serialised with these prefixes (declared on the root element).
+    # Namespace URIs are unchanged.
+    "override-link-href": {
+        "link": ParameterSchema(True, ParameterType.String),  # Link element name eg: ConnectionPointLink
+        "href": ParameterSchema(True, ParameterType.String),
+    },  # Future proxied sep+xml responses will have the href of every matching link element replaced with href.
+    # Combine with add-proxy-route so the new href still reaches the original resource.
 }
 VALID_ACTION_NAMES: set[str] = set(ACTION_PARAMETER_SCHEMA.keys())
 
