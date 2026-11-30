@@ -1,4 +1,4 @@
-Description: Provisional - Client parses XML namespaces by URI, not prefix (polled resources only)
+Description: Provisional - XML namespace parsing (polled resources only)
 Category: Provisional
 Classes:
   - P-A
