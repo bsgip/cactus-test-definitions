@@ -422,8 +422,11 @@ def test_snake_to_camel(input: str, expected: str) -> None:
         (NamedVariableType.DERSETTING_SET_MIN_PF_UNDER_EXCITED, "DERSetting.setMinPFUnderExcited"),
         (NamedVariableType.DERCAPABILITY_RTG_MIN_PF_OVER_EXCITED, "DERCapability.rtgMinPFOverExcited"),
         (NamedVariableType.DERCAPABILITY_RTG_MIN_PF_UNDER_EXCITED, "DERCapability.rtgMinPFUnderExcited"),
-        (NamedVariableType.DERSETTING_MAX_IMPORT_W, "(DERSetting.setMaxChargeRateW or DERSetting.setMaxW)"),
-        (NamedVariableType.DERSETTING_MAX_EXPORT_W, "(DERSetting.setMaxDischargeRateW or DERSetting.setMaxW)"),
+        (
+            NamedVariableType.DERSETTING_MAX_IMPORT_W,
+            "(DERSetting.setMaxChargeRateW or DERCapability.rtgMaxChargeRateW or DERSetting.setMaxW)",
+        ),
+        (NamedVariableType.DERSETTING_MAX_EXPORT_W, "DERSetting.setMaxW"),
         (NamedVariableType.NOW, "now"),
         (NamedVariableType.VERSION_URI, "version_uri"),
     ],
@@ -462,7 +465,7 @@ def test_operation_repr(input: OperationType, expected: str) -> None:
         (Constant(654.456), "654.456"),
         (
             Negate(NamedVariable(NamedVariableType.DERSETTING_MAX_EXPORT_W)),
-            "-((DERSetting.setMaxDischargeRateW or DERSetting.setMaxW))",
+            "-(DERSetting.setMaxW)",
         ),
     ],
 )
