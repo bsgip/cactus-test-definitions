@@ -248,8 +248,8 @@ The following are all the `NamedVariable` types currently implemented
 | `$rtgMinPFUnderExcited` | Resolves to last supplied `DERCapability.rtgMinPFUnderExcited` as a number. Raises exceptions if value hasn't been set, causing test to fail.
 | `$rtgMaxWh` | Resolves to last supplied `DERCapability.rtgMaxWh` as a number. Raises exceptions if value hasn't been set, causing test to fail.
 | `$setMinWh` | Resolves to the last supplied value to `DERSetting.setMinWh` as a number. Can raise exceptions if this value hasn't been set (which will trigger a test evaluation to fail)
-| `$maxImportW` |  Resolves to `DERSetting.setMaxChargeRateW` when the device declares it, otherwise falls back to the mandatory `DERSetting.setMaxW`. Allows directional import power limit (Watts) for devices with asymmetric import/export capability.
-| `$maxExportW` | Resolves to `DERSetting.setMaxDischargeRateW` when the device declares it, otherwise falls back to the mandatory `DERSetting.setMaxW`. Allows directional export power limit (Watts) for devices with asymmetric import/export capability.
+| `$maxImportW` | Resolves to `DERSetting.setMaxChargeRateW` when set, otherwise `DERCapability.rtgMaxChargeRateW` when set, otherwise falls back to the mandatory `DERSetting.setMaxW`. A zero value for any of these is treated as not set. Allows directional import power limit (Watts) for devices with asymmetric import/export capability.
+| `$maxExportW` | Resolves to `DERSetting.setMaxW` (a zero value is treated as not set). Directional export power limit (Watts) - the counterpart to `$maxImportW`.
 | `$randuri_1` `$randuri_2` `$randuri_3` | Resolves to a random URI path. Guaranteed to be stable (`$randuri_x` == `$randuri_x`) and unique (`randuri_x` != `randuri_y`) within a single test run | 
 
 

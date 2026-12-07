@@ -94,10 +94,10 @@ class NamedVariableType(IntEnum):
     DERSETTING_SET_MIN_WH = auto()
 
     # Synthetic directional power limits - account for devices with asymmetric import/export capability.
-    # MUST resolve to the relevant directional DERSetting rate when the device declares it, otherwise fall back to
-    # the mandatory DERSetting.setMaxW. Referenced as $(maxImportW) / $(maxExportW). Value in Watts
-    DERSETTING_MAX_IMPORT_W = auto()  # setMaxChargeRateW if set else setMaxW
-    DERSETTING_MAX_EXPORT_W = auto()  # setMaxDischargeRateW if set else setMaxW
+    # A zero value for any of the source fields is treated as not set. Referenced as $(maxImportW) / $(maxExportW).
+    # Value in Watts
+    DERSETTING_MAX_IMPORT_W = auto()  # setMaxChargeRateW, else DERCapability.rtgMaxChargeRateW, else setMaxW
+    DERSETTING_MAX_EXPORT_W = auto()  # setMaxW
 
     # NMI — used for ConnectionPoint registration
     # Referenced in a test definition as $(valid_nmi_1) and $(valid_nmi_2)
@@ -166,9 +166,9 @@ def named_variable_repr(named_var: NamedVariableType) -> str:  # noqa: C901
         case ["DERSETTING", "SET_MAX_VA"]:
             return "DERSetting.setMaxVA"
         case ["DERSETTING", "MAX_IMPORT_W"]:
-            return "(DERSetting.setMaxChargeRateW or DERSetting.setMaxW)"
+            return "(DERSetting.setMaxChargeRateW or DERCapability.rtgMaxChargeRateW or DERSetting.setMaxW)"
         case ["DERSETTING", "MAX_EXPORT_W"]:
-            return "(DERSetting.setMaxDischargeRateW or DERSetting.setMaxW)"
+            return "DERSetting.setMaxW"
         case ["DERCAPABILITY", param_name]:
             return f"DERCapability.{snake_to_camel(param_name)}"
         case ["DERSETTING", param_name]:
